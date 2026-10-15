@@ -1,0 +1,157 @@
+/*
+ * Design tokens. Colors and the type scale come from the "Horizon" theme in
+ * X for Android 12.35 (HorizonThemeColors / HorizonTypography).
+ */
+
+@font-face {
+  font-family: Chirp;
+  src: url('/generated/fonts/chirp-regular.otf') format('opentype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Chirp;
+  src: url('/generated/fonts/chirp-medium.otf') format('opentype');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: Chirp;
+  src: url('/generated/fonts/chirp-bold.otf') format('opentype');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Chirp;
+  src: url('/generated/fonts/chirp-heavy.otf') format('opentype');
+  font-weight: 800;
+  font-display: swap;
+}
+
+:root {
+  /* Lights out */
+  --bg: #030303;
+  --bg-translucent: rgba(3, 3, 3, 0.5);
+  --bg-raised: #121314;
+  --text: #d9d9d9;
+  --text-2: #7c838a;
+  --line: #2f3336;
+  --tertiary: #2f3336;
+  --unread: #051d2b;
+  --tombstone: #15181c;
+  --glass-bg: rgba(36, 36, 36, 0.8);
+  --glass-border: rgba(252, 252, 252, 0.06);
+  --glass-shadow: rgba(0, 0, 0, 0.02);
+  --field: #15181c;
+  --skeleton: #16181c;
+  --contrast-bg: #eff3f4;
+  --contrast-text: #0f1419;
+  --backdrop: rgba(91, 112, 131, 0.4);
+  --media-bg: #000;
+
+  --accent: #1d9bf0;
+  --accent-hover: color-mix(in srgb, var(--accent) 88%, #000);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --on-accent: #fff;
+  --link: var(--accent);
+
+  --like: #f91880;
+  --like-soft: rgba(249, 24, 128, 0.1);
+  --repost: #00ba7c;
+  --repost-soft: rgba(0, 186, 124, 0.1);
+  --reply-soft: rgba(29, 155, 240, 0.1);
+  --danger: #f4212e;
+  --gold: #e2b719;
+  --gov: #829aab;
+
+  --font: Chirp, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --scale: 1;
+  /* Sw320 bucket */
+  --t-title1: calc(34px * var(--scale));
+  --t-title2: calc(31px * var(--scale));
+  --t-title3: calc(26px * var(--scale));
+  --t-title4: calc(23px * var(--scale));
+  --t-head1: calc(20px * var(--scale));
+  --t-head2: calc(17px * var(--scale));
+  --t-body: calc(15px * var(--scale));
+  --t-sub1: calc(14px * var(--scale));
+  --t-sub2: calc(13px * var(--scale));
+  --t-sub3: calc(11px * var(--scale));
+
+  --gutter: 16px;
+  --radius-media: 16px;
+  --radius-card: 16px;
+  --topbar-h: 53px;
+  --tabbar-h: 53px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --column: 600px;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
+
+  color-scheme: dark;
+}
+
+/* Sw400 bucket */
+@media (min-width: 400px) {
+  :root {
+    --t-title1: calc(35px * var(--scale));
+    --t-title2: calc(33px * var(--scale));
+    --t-title3: calc(27px * var(--scale));
+    --t-title4: calc(24px * var(--scale));
+    --t-head1: calc(21px * var(--scale));
+    --t-head2: calc(18px * var(--scale));
+    --t-body: calc(16px * var(--scale));
+    --t-sub1: calc(15px * var(--scale));
+    --t-sub2: calc(14px * var(--scale));
+    --t-sub3: calc(12px * var(--scale));
+  }
+}
+
+:root[data-theme='dim'] {
+  --bg: #15202b;
+  --bg-translucent: rgba(21, 32, 43, 0.75);
+  --bg-raised: #101922;
+  --text: #fff;
+  --text-2: #8899a6;
+  --line: #38444d;
+  --tertiary: #3d5466;
+  --unread: #163043;
+  --tombstone: #182430;
+  --glass-bg: rgba(21, 32, 43, 0.8);
+  --field: #273340;
+  --skeleton: #1e2732;
+  --media-bg: #0b131b;
+}
+
+:root[data-theme='light'] {
+  --bg: #fff;
+  --bg-translucent: rgba(255, 255, 255, 0.75);
+  --bg-raised: #eceef0;
+  --text: #0f1419;
+  --text-2: #536471;
+  --line: #cfd9de;
+  --tertiary: #cfd9de;
+  --unread: #eafaff;
+  --tombstone: #f7f9f9;
+  --glass-bg: rgba(252, 252, 252, 0.8);
+  --glass-border: #fcfcfc;
+  --glass-shadow: rgba(0, 0, 0, 0.15);
+  --field: #eff3f4;
+  --skeleton: #eff3f4;
+  --contrast-bg: #0f1419;
+  --contrast-text: #fff;
+  --link: color-mix(in srgb, var(--accent) 92%, #000);
+  --media-bg: #f7f9f9;
+  color-scheme: light;
+}
+
+/* Accent colors offered by the app's Display settings */
+:root[data-accent='yellow'] { --accent: #ffd400; --on-accent: #0f1419; }
+:root[data-accent='pink'] { --accent: #f91880; }
+:root[data-accent='purple'] { --accent: #7856ff; }
+:root[data-accent='orange'] { --accent: #ff7a00; }
+:root[data-accent='green'] { --accent: #00ba7c; }

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-accent="blue">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Snag</title>
+  <meta name="description" content="Save photos, videos and GIFs from X posts and profiles.">
+  <meta name="theme-color" content="#030303">
+  <meta name="color-scheme" content="dark light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Snag">
+  <meta name="referrer" content="no-referrer">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/icon-180.png">
+  <link rel="preload" href="/generated/fonts/chirp-regular.otf" as="font" type="font/otf" crossorigin>
+  <link rel="preload" href="/generated/fonts/chirp-bold.otf" as="font" type="font/otf" crossorigin>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/post.css">
+  <link rel="stylesheet" href="/css/profile.css">
+  <link rel="stylesheet" href="/css/overlays.css">
+  <link rel="stylesheet" href="/css/pages.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <noscript>
+    <p class="noscript">Snag needs JavaScript to fetch posts. Turn it on and reload.</p>
+  </noscript>
+  <div class="shell">
+    <main id="view" class="view" tabindex="-1" aria-live="polite"></main>
+    <nav class="tabbar glass" aria-label="Primary">
+      <a href="/" class="tabbar-item" data-tab="home" aria-label="Home">
+        <svg class="ic ic-26 off"><use href="/icons.svg#home"/></svg>
+        <svg class="ic ic-26 on"><use href="/icons.svg#home-fill"/></svg>
+      </a>
+      <a href="/search" class="tabbar-item" data-tab="search" aria-label="Search">
+        <svg class="ic ic-26"><use href="/icons.svg#search"/></svg>
+      </a>
+      <a href="/downloads" class="tabbar-item" data-tab="downloads" aria-label="Downloads">
+        <svg class="ic ic-26"><use href="/icons.svg#download"/></svg>
+        <span class="tabbar-dot" hidden></span>
+      </a>
+      <a href="/settings" class="tabbar-item" data-tab="settings" aria-label="Settings">
+        <svg class="ic ic-26 off"><use href="/icons.svg#settings"/></svg>
+        <svg class="ic ic-26 on"><use href="/icons.svg#settings-fill"/></svg>
+      </a>
+    </nav>
+  </div>
+  <div id="layer"></div>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>

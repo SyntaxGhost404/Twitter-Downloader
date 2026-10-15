@@ -1,0 +1,18 @@
+{
+  "name": "snag",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal media downloader for X posts and profiles, dressed in the X mobile dark theme.",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch-path=src src/server.js",
+    "assets": "node scripts/extract-assets.js --force",
+    "postinstall": "node scripts/extract-assets.js",
+    "test": "node --test \"test/*.test.js\""
+  }
+}

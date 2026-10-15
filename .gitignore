@@ -1,0 +1,8 @@
+node_modules/
+data/
+public/generated/
+cookies.json
+cookies.txt
+.env
+*.log
+.DS_Store
