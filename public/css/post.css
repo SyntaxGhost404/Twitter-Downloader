@@ -221,6 +221,38 @@
   align-items: center;
 }
 
+/* Phones: each bubble keeps its 34px hover plate but only takes up the
+   icon's width, and timeline rows drop the repost and bookmark counts, so big
+   numbers never run into the next icon. The expanded post keeps every count. */
+@media (max-width: 499.98px) {
+  .post .actions {
+    margin-inline: 0;
+  }
+  .post .act {
+    flex-shrink: 0;
+  }
+  .post .act .bub {
+    margin: calc((18.75px - 34px) / 2);
+  }
+  .post .act .num {
+    padding: 0 0 0 4px;
+  }
+  .post .act-pair {
+    gap: 12px;
+  }
+  .post .act.repost .num,
+  .post .act.bookmarks .num {
+    display: none;
+  }
+}
+/* Below 360px (cover screens, zoomed-in displays) three counts don't fit
+   either: views go too. */
+@media (max-width: 359.98px) {
+  .post .act.views .num {
+    display: none;
+  }
+}
+
 /* ------------------------------------------------------------ focal post */
 
 .focal {

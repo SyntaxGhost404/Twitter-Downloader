@@ -414,10 +414,25 @@
 .selection-bar .count b {
   font-weight: 700;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .selection-bar .count small {
   color: var(--text-2);
   font-size: var(--t-sub2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Phones: the download button drops its label so the counter keeps its room */
+@media (max-width: 499.98px) {
+  .selection-bar [data-sel='download'] {
+    width: 36px;
+    padding: 0;
+  }
+  .selection-bar [data-sel='download'] span {
+    display: none;
+  }
 }
 
 .timeline-empty {

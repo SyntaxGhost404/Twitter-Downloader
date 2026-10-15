@@ -109,27 +109,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.row-text {
-  margin-top: 2px;
-  font-size: var(--t-sub1);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  white-space: pre-wrap;
-}
-.row-thumbs {
-  display: flex;
-  gap: 4px;
-  flex: none;
-}
-.row-thumbs img {
-  width: 52px;
-  height: 52px;
-  border-radius: 10px;
-  object-fit: cover;
-  background: var(--skeleton);
-}
 .row-end {
   flex: none;
   color: var(--text-2);
@@ -151,6 +130,99 @@
   margin: 0;
   font-size: var(--t-head1);
   font-weight: 800;
+}
+
+/* ------------------------------------------------------------ home: recent */
+
+.recent {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 12px var(--gutter);
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+@media (hover: hover) {
+  .recent:hover {
+    background: color-mix(in srgb, var(--text) 3%, transparent);
+  }
+}
+.recent-main {
+  min-width: 0;
+}
+.recent-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  line-height: 20px;
+}
+.recent-forget {
+  margin: -8px -8px -8px auto;
+  color: var(--text-2);
+}
+.recent-forget:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.recent-meta {
+  display: flex;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: var(--t-sub1);
+  line-height: 20px;
+  white-space: nowrap;
+}
+.recent-meta > :not(.handle) {
+  flex: none;
+}
+.recent-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 4px;
+}
+.recent-text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--t-sub1);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.recent-thumb {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  margin-left: auto;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--skeleton);
+}
+.recent-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.recent-thumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--line);
+  pointer-events: none;
+}
+.recent-thumb .cell-multi {
+  top: 4px;
+  right: 4px;
+}
+.recent-thumb .cell-multi .ic {
+  width: 16px;
+  height: 16px;
 }
 
 .tips {
@@ -446,6 +518,15 @@ button.setting:hover {
 }
 .display-preview .post {
   border-bottom: 0;
+}
+/* On phones the preview is a plain feed row, edge to edge: same width as the
+   timeline, so it shows exactly what the feed shows at every text size. */
+@media (max-width: 499.98px) {
+  .display-preview {
+    margin-inline: 0;
+    border-inline: 0;
+    border-radius: 0;
+  }
 }
 .scale {
   display: flex;

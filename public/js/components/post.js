@@ -192,7 +192,7 @@ function saveSlot(post, focal) {
     return html`<button type="button" class="act save" data-act="dl-post" data-post="${owner.id}" title="Download media" aria-label="Download media">${bub(icon('download', 'ic-19'))}</button>`;
   }
   if (focal) return '';
-  return html`<span class="act save" title="Bookmarks" aria-label="${full(post.stats.bookmarks)} bookmarks">${bub(icon('bookmark', 'ic-19'))}${num(post.stats.bookmarks)}</span>`;
+  return html`<span class="act save bookmarks" title="Bookmarks" aria-label="${full(post.stats.bookmarks)} bookmarks">${bub(icon('bookmark', 'ic-19'))}${num(post.stats.bookmarks)}</span>`;
 }
 
 function actions(post, { focal = false } = {}) {

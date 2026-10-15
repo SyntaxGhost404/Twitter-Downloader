@@ -51,25 +51,33 @@ function hintFor(s) {
   }
 }
 
+// Every row leads with the same two lines: the name (with room to itself, next
+// to the remove button) and a muted meta line that truncates the handle before
+// it ever squeezes the date. Posts then add their text and first thumbnail.
 function historyRow(item) {
+  const head = html`<div class="recent-head">${nameBlock(item)}<button type="button" class="icon-btn sm recent-forget" data-forget="${item.key}" aria-label="Remove from recent">${icon('close', 'ic-18')}</button></div>`;
   if (item.kind === 'post') {
-    return html`<div class="row" role="link" tabindex="0" data-go="/${item.screenName}/status/${item.id}">
+    const thumb = item.thumbs?.[0];
+    return html`<div class="recent" role="link" tabindex="0" data-go="/${item.screenName}/status/${item.id}">
       ${avatar(item, '', false)}
-      <div class="row-main">
-        <div class="row-title">${nameBlock(item)}<span class="handle">@${item.screenName}</span><span class="dot-sep"></span><span class="muted">${relative(item.createdAt)}</span></div>
-        ${item.text ? html`<div class="row-text">${item.text}</div>` : html`<div class="row-sub">${item.count} ${item.count === 1 ? 'item' : 'items'}</div>`}
+      <div class="recent-main">
+        ${head}
+        <div class="recent-meta"><span class="handle">@${item.screenName}</span><span class="dot-sep" aria-hidden="true"></span><time datetime="${item.createdAt}">${relative(item.createdAt)}</time></div>
+        <div class="recent-body">
+          ${item.text ? html`<p class="recent-text">${item.text}</p>` : html`<p class="recent-text muted">${item.count} ${item.count === 1 ? 'item' : 'items'}</p>`}
+          ${thumb
+            ? html`<span class="recent-thumb"><img src="${thumb}" alt="" loading="lazy" decoding="async">${item.count > 1 ? html`<span class="cell-multi">${icon('collection')}</span>` : ''}</span>`
+            : ''}
+        </div>
       </div>
-      ${item.thumbs?.length ? html`<div class="row-thumbs">${item.thumbs.slice(0, 1).map((t) => html`<img src="${t}" alt="" loading="lazy">`)}</div>` : ''}
-      <button type="button" class="icon-btn sm" data-forget="${item.key}" aria-label="Remove from recent">${icon('close', 'ic-18')}</button>
     </div>`;
   }
-  return html`<div class="row" role="link" tabindex="0" data-go="/${item.screenName}">
+  return html`<div class="recent" role="link" tabindex="0" data-go="/${item.screenName}">
     ${avatar(item, '', false)}
-    <div class="row-main">
-      <div class="row-title">${nameBlock(item)}</div>
-      <div class="row-sub">@${item.screenName}${item.mediaCount ? ` · ${compact(item.mediaCount)} media` : ''}</div>
+    <div class="recent-main">
+      ${head}
+      <div class="recent-meta"><span class="handle">@${item.screenName}</span>${item.mediaCount ? html`<span class="dot-sep" aria-hidden="true"></span><span>${compact(item.mediaCount)} media</span>` : ''}</div>
     </div>
-    <button type="button" class="icon-btn sm" data-forget="${item.key}" aria-label="Remove from recent">${icon('close', 'ic-18')}</button>
   </div>`;
 }
 

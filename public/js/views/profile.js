@@ -140,7 +140,7 @@ export async function mount(root, params) {
       <button type="button" class="icon-btn" data-sel="cancel" aria-label="Cancel selection">${icon('close')}</button>
       <span class="count"><b>Tap to select</b><small></small></span>
       <button type="button" class="btn btn-outline" data-sel="all">Select all</button>
-      <button type="button" class="btn btn-accent" data-sel="download" disabled>${icon('download')}<span>Download</span></button>
+      <button type="button" class="btn btn-accent" data-sel="download" aria-label="Download" disabled>${icon('download')}<span>Download</span></button>
     </div>
   </div>`);
 
