@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeTweet, normalizeUser, normalizeMedia, photoUrl, avatarUrl, parseTimeline } from '../src/x/normalize.js';
+import { normalizeTweet, normalizeUser, normalizeMedia, photoUrl, avatarUrl, parseTimeline, parseConversation } from '../src/x/normalize.js';
 
 const user = {
   __typename: 'User',
@@ -118,4 +118,20 @@ test('timelines: modules, grid items, cursors and promoted entries', () => {
   ]);
   assert.deepEqual(entries.map((e) => (e.kind === 'post' ? e.post.id : e.posts.map((p) => p.id).join('+'))), ['1', '2', '3', '4+5']);
   assert.equal(cursor, 'NEXT');
+});
+
+test('conversations: a first page holding only a "show more" cursor keeps it', () => {
+  const item = (id) => ({ itemContent: { __typename: 'TimelineTweet', tweet_results: { result: { __typename: 'Tweet', rest_id: id, core: { user_results: { result: user } }, legacy: { full_text: id } } } } });
+  const prompt = (value) => ({
+    entryId: 'cursor-showmorethreadsprompt-1',
+    content: { __typename: 'TimelineTimelineItem', itemContent: { __typename: 'TimelineTimelineCursor', cursorType: 'ShowMoreThreadsPrompt', value, displayTreatment: { actionText: 'Show more replies' } } },
+  });
+  const first = parseConversation([{ type: 'TimelineAddEntries', entries: [{ entryId: 'tweet-7', content: { __typename: 'TimelineTimelineItem', ...item('7') } }, prompt('MORE')] }], '7');
+  assert.equal(first.focal.id, '7');
+  assert.deepEqual(first.replies, []);
+  assert.equal(first.cursor, 'MORE');
+
+  const next = parseConversation([{ type: 'TimelineAddEntries', entries: [{ entryId: 'conversationthread-8', content: { __typename: 'TimelineTimelineModule', items: [{ item: item('8') }, { item: item('9') }] } }] }], '7');
+  assert.deepEqual(next.replies.map((t) => t.map((p) => p.id)), [['8', '9']]);
+  assert.equal(next.cursor, null);
 });

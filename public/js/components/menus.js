@@ -175,14 +175,6 @@ export function wirePosts(root, { gridItems } = {}) {
       default:
     }
   };
-  const onKey = (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    const t = e.target.closest?.('.tile[data-act="view"]');
-    if (t) {
-      e.preventDefault();
-      t.click();
-    }
-  };
   // long-press / right-click on a tile opens the media menu
   const onContext = (e) => {
     const t = e.target.closest('.tile[data-act="view"]');
@@ -193,11 +185,9 @@ export function wirePosts(root, { gridItems } = {}) {
     mediaMenu(post, Number(t.dataset.i) || 0);
   };
   root.addEventListener('click', onClick);
-  root.addEventListener('keydown', onKey);
   root.addEventListener('contextmenu', onContext);
   return () => {
     root.removeEventListener('click', onClick);
-    root.removeEventListener('keydown', onKey);
     root.removeEventListener('contextmenu', onContext);
   };
 }

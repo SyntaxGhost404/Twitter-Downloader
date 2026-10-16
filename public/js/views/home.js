@@ -51,33 +51,40 @@ function hintFor(s) {
   }
 }
 
-// Every row leads with the same two lines: the name (with room to itself, next
-// to the remove button) and a muted meta line that truncates the handle before
-// it ever squeezes the date. Posts then add their text and first thumbnail.
+// Each entry is one link over the whole row, with its remove button beside it
+// rather than inside it. The name gets a line to itself, a muted line holds the
+// handle and date (the handle truncates before the date would), and posts add
+// their text and first thumbnail.
 function historyRow(item) {
-  const head = html`<div class="recent-head">${nameBlock(item)}<button type="button" class="icon-btn sm recent-forget" data-forget="${item.key}" aria-label="Remove from recent">${icon('close', 'ic-18')}</button></div>`;
+  const forget = html`<button type="button" class="icon-btn sm recent-forget" data-forget="${item.key}" aria-label="Remove from recent">${icon('close', 'ic-18')}</button>`;
   if (item.kind === 'post') {
     const thumb = item.thumbs?.[0];
-    return html`<div class="recent" role="link" tabindex="0" data-go="/${item.screenName}/status/${item.id}">
-      ${avatar(item, '', false)}
-      <div class="recent-main">
-        ${head}
-        <div class="recent-meta"><span class="handle">@${item.screenName}</span><span class="dot-sep" aria-hidden="true"></span><time datetime="${item.createdAt}">${relative(item.createdAt)}</time></div>
-        <div class="recent-body">
-          ${item.text ? html`<p class="recent-text">${item.text}</p>` : html`<p class="recent-text muted">${item.count} ${item.count === 1 ? 'item' : 'items'}</p>`}
-          ${thumb
-            ? html`<span class="recent-thumb"><img src="${thumb}" alt="" loading="lazy" decoding="async">${item.count > 1 ? html`<span class="cell-multi">${icon('collection')}</span>` : ''}</span>`
-            : ''}
+    return html`<div class="recent">
+      <a class="recent-link" href="/${item.screenName}/status/${item.id}">
+        ${avatar(item, '', false)}
+        <div class="recent-main">
+          <div class="recent-head">${nameBlock(item)}</div>
+          <div class="recent-meta"><span class="handle">@${item.screenName}</span><span class="dot-sep" aria-hidden="true"></span><time datetime="${item.createdAt}">${relative(item.createdAt)}</time></div>
+          <div class="recent-body">
+            ${item.text ? html`<p class="recent-text">${item.text}</p>` : html`<p class="recent-text muted">${item.count} ${item.count === 1 ? 'item' : 'items'}</p>`}
+            ${thumb
+              ? html`<span class="recent-thumb"><img src="${thumb}" alt="" loading="lazy" decoding="async">${item.count > 1 ? html`<span class="cell-multi">${icon('collection')}</span>` : ''}</span>`
+              : ''}
+          </div>
         </div>
-      </div>
+      </a>
+      ${forget}
     </div>`;
   }
-  return html`<div class="recent" role="link" tabindex="0" data-go="/${item.screenName}">
-    ${avatar(item, '', false)}
-    <div class="recent-main">
-      ${head}
-      <div class="recent-meta"><span class="handle">@${item.screenName}</span>${item.mediaCount ? html`<span class="dot-sep" aria-hidden="true"></span><span>${compact(item.mediaCount)} media</span>` : ''}</div>
-    </div>
+  return html`<div class="recent">
+    <a class="recent-link" href="/${item.screenName}">
+      ${avatar(item, '', false)}
+      <div class="recent-main">
+        <div class="recent-head">${nameBlock(item)}</div>
+        <div class="recent-meta"><span class="handle">@${item.screenName}</span>${item.mediaCount ? html`<span class="dot-sep" aria-hidden="true"></span><span>${compact(item.mediaCount)} media</span>` : ''}</div>
+      </div>
+    </a>
+    ${forget}
   </div>`;
 }
 
@@ -206,15 +213,7 @@ export async function mount(root) {
   });
 
   const recent = root.querySelector('[data-recent]');
-  on(recent, 'click', '[data-go]', (e, row) => {
-    if (e.target.closest('[data-forget], a')) return;
-    navigate(row.dataset.go);
-  });
-  on(recent, 'keydown', '[data-go]', (e, row) => {
-    if (e.key === 'Enter') navigate(row.dataset.go);
-  });
   on(recent, 'click', '[data-forget]', (e, btn) => {
-    e.stopPropagation();
     history.remove(btn.dataset.forget);
   });
   on(recent, 'click', '[data-clear]', async () => {

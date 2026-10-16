@@ -1,4 +1,4 @@
-import { html, render, icon, on, revealImages } from '../lib/dom.js';
+import { html, render, icon, on, revealImages, spinner } from '../lib/dom.js';
 import { bytes, duration, resolution, plural } from '../lib/format.js';
 import { rememberPost } from '../lib/store.js';
 import { api } from '../api.js';
@@ -31,10 +31,10 @@ function panel(post) {
           ? [m.width && `${m.width} × ${m.height}`, m.ext?.toUpperCase()]
           : [m.duration && duration(m.duration), m.width && `${m.width} × ${m.height}`];
         return html`<li class="dl-row" data-row="${i}">
-          <div class="dl-thumb" data-act="view" data-post="${post.id}" data-i="${i}" role="button" tabindex="0" aria-label="View ${title}">
+          <button type="button" class="dl-thumb" data-act="view" data-post="${post.id}" data-i="${i}" aria-label="View ${title}">
             <img src="${sized(m.thumb, 'small')}" alt="" loading="lazy">
             ${m.type !== 'photo' ? html`<span class="tile-badge">${m.type === 'gif' ? 'GIF' : duration(m.duration)}</span>` : ''}
-          </div>
+          </button>
           <div class="dl-info">
             <div class="dl-title">${title}</div>
             <div class="dl-sub">${facts.filter(Boolean).join(' · ')}${m.type === 'photo' ? html` · <span data-size="${m.url}">…</span>` : ''}</div>
@@ -45,13 +45,13 @@ function panel(post) {
           </div>
           ${m.type === 'video' && m.variants?.length
             ? html`<div class="dl-variants" role="radiogroup" aria-label="Quality">
-                ${m.variants.map((v, k) => html`<button type="button" class="chip" role="radio" aria-checked="${k === 0}" aria-pressed="${k === 0}" data-variant="${k}">${resolution(v) || 'Video'} <span class="muted" data-size="${v.url}"></span></button>`)}
+                ${m.variants.map((v, k) => html`<button type="button" class="chip" role="radio" aria-checked="${String(k === 0)}" data-variant="${k}">${resolution(v) || 'Video'} <span class="muted" data-size="${v.url}"></span></button>`)}
               </div>`
             : ''}
           ${m.type === 'gif' && m.variants?.length
             ? html`<div class="dl-variants" role="radiogroup" aria-label="Format">
-                <button type="button" class="chip" role="radio" aria-pressed="true" data-format="mp4">MP4 <span class="muted" data-size="${m.variants[0].url}"></span></button>
-                ${gifSupported ? html`<button type="button" class="chip" role="radio" aria-pressed="false" data-format="gif">GIF <span class="muted">converted</span></button>` : ''}
+                <button type="button" class="chip" role="radio" aria-checked="true" data-format="mp4">MP4 <span class="muted" data-size="${m.variants[0].url}"></span></button>
+                ${gifSupported ? html`<button type="button" class="chip" role="radio" aria-checked="false" data-format="gif">GIF <span class="muted">converted</span></button>` : ''}
               </div>`
             : ''}
         </li>`;
@@ -118,14 +118,17 @@ export async function mount(root, params) {
           ? html`<div class="replies-head">Replies need an X session. <a class="link" href="/settings/session">Add one in Settings</a>.</div>`
           : data.replies.length
             ? threadRows(data.replies)
-            : html`<div class="end-row">No replies yet.</div>`}
+            : cursor
+              ? spinner()
+              : noReplies()}
       </section>
       <div data-more></div>
     `);
     revealImages(body);
     watchGifs(body);
     fillSizes(body);
-    renderMore();
+    if (!data.partial && !data.replies.length && cursor) findReplies();
+    else renderMore();
     if (data.ancestors.length) {
       // keep the focal post in view, like the app does
       body.querySelector('.focal')?.scrollIntoView({ block: 'start' });
@@ -145,31 +148,56 @@ export async function mount(root, params) {
     render(slot, cursor ? html`<button type="button" class="more-row" data-load-more>Show more replies</button>` : '');
   }
 
+  const noReplies = () => html`<div class="end-row">${data.post.stats?.replies ? 'No replies to show.' : 'No replies yet.'}</div>`;
+
+  async function loadMore() {
+    const page = await api.replies(id, cursor);
+    cursor = page.cursor;
+    if (!page.replies.length) return;
+    const list = body.querySelector('[data-replies]');
+    list.querySelector('.end-row, .spinner')?.remove();
+    list.insertAdjacentHTML('beforeend', html`${threadRows(page.replies)}`.toString());
+    revealImages(list);
+    watchGifs(list);
+  }
+
+  // X sometimes answers with no reply threads at all and only a cursor (it
+  // parks replies it ranks low behind "Show more replies"), so follow it a few
+  // pages before saying there is nothing here.
+  async function findReplies() {
+    const list = body.querySelector('[data-replies]');
+    loadingMore = true;
+    try {
+      for (let page = 0; page < 3 && cursor && !list.querySelector('.post'); page++) await loadMore();
+    } catch {
+      // the "Show more replies" button below lets the person try again
+    }
+    loadingMore = false;
+    list.querySelector('.spinner')?.remove();
+    if (!list.querySelector('.post') && !cursor) render(list, noReplies());
+    renderMore();
+  }
+
   on(body, 'click', '[data-load-more]', async (e, btn) => {
     if (loadingMore || !cursor) return;
     loadingMore = true;
     btn.textContent = 'Loading…';
     try {
-      const page = await api.replies(id, cursor);
-      cursor = page.cursor;
-      const list = body.querySelector('[data-replies]');
-      list.querySelector('.end-row')?.remove();
-      list.insertAdjacentHTML('beforeend', html`${threadRows(page.replies)}`.toString());
-      revealImages(list);
-      watchGifs(list);
+      await loadMore();
     } catch (err) {
       btn.textContent = err.message || 'Couldn’t load more replies';
       loadingMore = false;
       return;
     }
     loadingMore = false;
+    const list = body.querySelector('[data-replies]');
+    if (!list.querySelector('.post, .end-row') && !cursor) render(list, noReplies());
     renderMore();
   });
 
   // download panel: quality chips and buttons
   on(body, 'click', '.dl-variants .chip', (e, chip) => {
     for (const c of chip.parentElement.children) {
-      c.setAttribute('aria-pressed', String(c === chip));
       c.setAttribute('aria-checked', String(c === chip));
     }
   });
@@ -179,7 +207,7 @@ export async function mount(root, params) {
     const post = owner === data.post.id ? data.post : data.post.quote;
     const i = Number(btn.dataset.i);
     const m = post.media[i];
-    const chosen = row.querySelector('.chip[aria-pressed="true"]');
+    const chosen = row.querySelector('.chip[aria-checked="true"]');
     if (btn.dataset.panel === 'copy') {
       if (m.type === 'photo') copyImage(m.url);
       else copyText(m.variants?.[Number(chosen?.dataset.variant) || 0]?.url || m.url, 'Video link copied');

@@ -117,17 +117,17 @@ function displayPage() {
       <div class="scale">
         <span class="aa-sm">Aa</span>
         <div class="scale-track"><div class="scale-stops">
-          ${SCALES.map((_, i) => html`<button type="button" data-scale="${i}" aria-pressed="${i === scale}" aria-label="Text size ${i + 1} of ${SCALES.length}"></button>`)}
+          ${SCALES.map((_, i) => html`<button type="button" data-scale="${i}" aria-pressed="${String(i === scale)}" aria-label="Text size ${i + 1} of ${SCALES.length}"></button>`)}
         </div></div>
         <span class="aa-lg">Aa</span>
       </div>
       <h2>Color</h2>
       <div class="swatches" role="radiogroup" aria-label="Accent color">
-        ${ACCENTS.map(([k, c]) => html`<button type="button" class="swatch" data-v="${k}" style="background:${c}" aria-pressed="${settings.get('accent') === k}" aria-label="${k}">${icon('check')}</button>`)}
+        ${ACCENTS.map(([k, c]) => html`<button type="button" class="swatch" data-v="${k}" style="background:${c}" aria-pressed="${String(settings.get('accent') === k)}" aria-label="${k}">${icon('check')}</button>`)}
       </div>
       <h2>Background</h2>
       <div class="themes" role="radiogroup" aria-label="Background">
-        ${THEMES.map(([k, label]) => html`<button type="button" class="theme-opt" data-v="${k}" aria-pressed="${settings.get('theme') === k}"><i>${icon('check')}</i>${label}</button>`)}
+        ${THEMES.map(([k, label]) => html`<button type="button" class="theme-opt" data-v="${k}" aria-pressed="${String(settings.get('theme') === k)}"><i>${icon('check')}</i>${label}</button>`)}
       </div>
     </section>`;
 }

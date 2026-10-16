@@ -8,7 +8,6 @@ export function toast(message, { action, error = false, duration = 3200, progres
   const node = el(html`<div class="toast ${error ? 'error' : ''}">
     <span class="toast-msg">${message}</span>
     ${progress ? html`<span class="progress"><i></i></span>` : ''}
-    ${action ? (action.href ? html`<a class="toast-action" href="${action.href}">${action.label}</a>` : html`<button class="toast-action" type="button">${action.label}</button>`) : ''}
   </div>`);
   const container = host();
   while (container.children.length >= 3) container.firstElementChild.remove();
@@ -25,14 +24,16 @@ export function toast(message, { action, error = false, duration = 3200, progres
     clearTimeout(timer);
     if (ms) timer = setTimeout(dismiss, ms);
   };
-  if (action?.onClick) {
-    node.querySelector('.toast-action').addEventListener('click', () => {
-      action.onClick();
+  const addAction = (a) => {
+    if (!a || node.querySelector('.toast-action')) return;
+    const btn = el(a.href ? html`<a class="toast-action" href="${a.href}">${a.label}</a>` : html`<button class="toast-action" type="button">${a.label}</button>`);
+    btn.addEventListener('click', () => {
+      a.onClick?.();
       dismiss();
     });
-  } else if (action?.href) {
-    node.querySelector('.toast-action').addEventListener('click', dismiss);
-  }
+    node.append(btn);
+  };
+  addAction(action);
   arm(progress ? 0 : duration);
 
   return {
@@ -42,10 +43,11 @@ export function toast(message, { action, error = false, duration = 3200, progres
       const bar = node.querySelector('.progress i');
       if (bar && ratio != null) bar.style.width = `${Math.round(ratio * 100)}%`;
     },
-    done(text, ms = duration) {
+    done(text, { action: then } = {}) {
       if (text) node.querySelector('.toast-msg').textContent = text;
       node.querySelector('.progress')?.remove();
-      arm(ms);
+      addAction(then);
+      arm(duration);
     },
   };
 }

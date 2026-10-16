@@ -35,6 +35,8 @@ export function checkMediaUrl(raw) {
   return url;
 }
 
+const isMedia = (type) => /^(video|image)\/|^(application|binary)\/octet-stream/i.test(type || '');
+
 export function safeFilename(name, fallback = 'download') {
   const cleaned = String(name || '')
     .normalize('NFC')
@@ -116,11 +118,27 @@ export class MediaService {
     }
   }
 
-  // Byte size of a file without downloading it (for the quality picker).
+  // Byte size of a file without downloading it (quality picker, download
+  // toasts). A one-byte ranged GET gets the real total from Content-Range;
+  // error pages and other non-media answers count as unknown rather than as
+  // a tiny file, and a file the CDN no longer has is reported as missing.
   async size(rawUrl) {
     const url = checkMediaUrl(rawUrl);
-    const res = await fetch(url, { method: 'HEAD', headers: { 'user-agent': this.userAgent } });
-    return Number(res.headers.get('content-length')) || null;
+    let res;
+    try {
+      res = await this.#upstream(url, { range: 'bytes=0-0' });
+    } catch {
+      return { bytes: null };
+    }
+    res.body?.cancel().catch(() => {});
+    if (res.status === 404 || res.status === 410) return { bytes: null, missing: true };
+    if (!ALLOWED_HOSTS.has(new URL(res.url).hostname) || !isMedia(res.headers.get('content-type'))) return { bytes: null };
+    if (res.status === 206) {
+      const total = Number(/\/(\d+)\s*$/.exec(res.headers.get('content-range') || '')?.[1]);
+      return { bytes: total > 0 ? total : null };
+    }
+    if (res.status === 200) return { bytes: Number(res.headers.get('content-length')) || null };
+    return { bytes: null };
   }
 
   createZip({ name, files }) {

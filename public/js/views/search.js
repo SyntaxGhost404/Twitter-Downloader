@@ -25,9 +25,11 @@ function recent() {
     </div>`;
   }
   return html`<div class="list-head"><h2>Recent</h2><button type="button" class="btn btn-ghost" data-clear>Clear all</button></div>
-    ${items.map((s) => html`<div class="row" role="link" tabindex="0" data-q="${s.key}">
-      <span class="avatar" style="display:grid;place-items:center;background:transparent">${icon('history', 'ic-22')}</span>
-      <div class="row-main"><div class="row-title">${s.key}</div></div>
+    ${items.map((s) => html`<div class="row row-split">
+      <button type="button" class="row-hit" data-q="${s.key}">
+        <span class="avatar" style="display:grid;place-items:center;background:transparent">${icon('history', 'ic-22')}</span>
+        <span class="row-main"><span class="row-title">${s.key}</span></span>
+      </button>
       <button type="button" class="icon-btn sm" data-forget="${s.key}" aria-label="Remove">${icon('close', 'ic-18')}</button>
     </div>`)}`;
 }
@@ -119,12 +121,10 @@ export async function mount(root, params, { url }) {
     if (q) searches.add({ key: q, at: Date.now() });
   });
   on(results, 'click', '[data-q]', (e, row) => {
-    if (e.target.closest('[data-forget]')) return;
     input.value = row.dataset.q;
     run();
   });
   on(results, 'click', '[data-forget]', (e, btn) => {
-    e.stopPropagation();
     searches.remove(btn.dataset.forget);
     render(results, recent());
   });

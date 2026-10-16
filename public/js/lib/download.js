@@ -58,7 +58,36 @@ export function pickVariant(media) {
   return list[0];
 }
 
-export function downloadMedia(post, index, { variant, silent = false } = {}) {
+// What the server knows about a file, { bytes, missing }, cached per URL.
+const probes = new Map();
+function probe(url) {
+  if (!probes.has(url)) probes.set(url, api.mediaSize(url).catch(() => ({ bytes: null })));
+  return probes.get(url);
+}
+
+export const sizeOf = (url) => probe(url).then((r) => r.bytes || null);
+
+const NOUN = { photo: 'photo', video: 'video', gif: 'GIF' };
+
+// A single file goes straight to the browser's download manager, so the page
+// never sees it finish. Check the file first (briefly, so the tap still counts
+// as the gesture that started the download), then say what is on its way.
+async function saveFile({ url, name, kind }) {
+  const noun = NOUN[kind] || 'file';
+  const t = toast(`Preparing ${noun}…`, { progress: true });
+  const wait = new Promise((resolve) => setTimeout(resolve, 2500, { bytes: null }));
+  const { bytes: size, missing } = await Promise.race([probe(url), wait]);
+  if (missing) {
+    t.dismiss();
+    toastError(`That ${noun} is no longer available on X.`);
+    return false;
+  }
+  clickLink(mediaProxy(url, name), name);
+  t.done(`Downloading ${noun}${size ? ` · ${bytes(size)}` : ''}`, { action: { label: 'Downloads', href: '/downloads' } });
+  return true;
+}
+
+export async function downloadMedia(post, index, { variant, silent = false } = {}) {
   const media = post.media[index];
   if (!media) return;
   const v = variant || (media.type === 'photo' ? null : pickVariant(media));
@@ -68,7 +97,8 @@ export function downloadMedia(post, index, { variant, silent = false } = {}) {
     return;
   }
   const name = fileName(post, media, index, { variant: v });
-  clickLink(mediaProxy(url, name), name);
+  if (silent) clickLink(mediaProxy(url, name), name);
+  else if (!(await saveFile({ url, name, kind: media.type }))) return;
   log({
     name,
     url,
@@ -78,7 +108,11 @@ export function downloadMedia(post, index, { variant, silent = false } = {}) {
     screenName: post.author?.screenName,
     detail: v ? [resolution(v), media.type === 'gif' ? 'MP4' : null].filter(Boolean).join(' · ') : media.width ? `${media.width}×${media.height}` : '',
   });
-  if (!silent) toast(media.type === 'photo' ? 'Saving photo' : media.type === 'gif' ? 'Saving GIF' : 'Saving video', { action: { label: 'Downloads', href: '/downloads' } });
+}
+
+function convertGif(source, name) {
+  clickLink(gifUrl(source, name), name);
+  toast('Converting to GIF. It will download in a moment.');
 }
 
 export function downloadGif(post, index) {
@@ -86,9 +120,19 @@ export function downloadGif(post, index) {
   const source = media?.variants?.[0]?.url;
   if (!source) return;
   const name = fileName(post, media, index, { ext: 'gif' });
-  clickLink(gifUrl(source, name), name);
-  log({ name, url: source, kind: 'gif', thumb: media.thumb, postId: post.id, screenName: post.author?.screenName, detail: 'GIF' });
-  toast('Converting to GIF. It will download in a moment.');
+  convertGif(source, name);
+  log({ name, url: source, kind: 'gif', thumb: media.thumb, postId: post.id, screenName: post.author?.screenName, detail: 'Converted from MP4', converted: true });
+}
+
+// "Download again" from the Downloads list. Converted GIFs only keep the MP4
+// they were made from, so they go through the converter again.
+const converted = (entry) => entry.converted || (entry.kind === 'gif' && /\.gif$/i.test(entry.name));
+
+export const entryHref = (entry) => (converted(entry) ? gifUrl(entry.url, entry.name) : mediaProxy(entry.url, entry.name));
+
+export function redownload(entry) {
+  if (converted(entry)) return convertGif(entry.url, entry.name);
+  return saveFile(entry);
 }
 
 export function downloadImage(url, name, extra = {}) {
@@ -229,13 +273,3 @@ export async function shareLink(url, title) {
   }
   copyText(url, 'Link copied to clipboard');
 }
-
-export const sizeOf = (() => {
-  const cache = new Map();
-  return (url) => {
-    if (!cache.has(url)) {
-      cache.set(url, api.mediaSize(url).then((r) => r.bytes).catch(() => null));
-    }
-    return cache.get(url);
-  };
-})();

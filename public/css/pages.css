@@ -116,6 +116,28 @@
 .row .icon-btn {
   color: var(--text-2);
 }
+/* A row with its own remove button: the row's action is one button that
+   covers the whole row, and the remove button sits beside it, on top. */
+.row-split {
+  position: relative;
+}
+.row-hit {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  text-align: left;
+}
+.row-hit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.row-split > .icon-btn {
+  position: relative;
+  z-index: 1;
+}
 .row .icon-btn:hover {
   color: var(--accent);
   background: var(--accent-soft);
@@ -135,18 +157,23 @@
 /* ------------------------------------------------------------ home: recent */
 
 .recent {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  column-gap: 12px;
-  padding: 12px var(--gutter);
+  position: relative;
   border-bottom: 1px solid var(--line);
-  cursor: pointer;
   transition: background-color 0.2s;
 }
 @media (hover: hover) {
   .recent:hover {
     background: color-mix(in srgb, var(--text) 3%, transparent);
   }
+}
+.recent-link {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 12px var(--gutter);
+}
+.recent-link:focus-visible {
+  outline-offset: -2px;
 }
 .recent-main {
   min-width: 0;
@@ -156,10 +183,14 @@
   align-items: center;
   gap: 4px;
   height: 20px;
+  padding-right: 30px; /* the remove button sits here */
   line-height: 20px;
 }
+/* centred on the name line, icon flush with the content edge */
 .recent-forget {
-  margin: -8px -8px -8px auto;
+  position: absolute;
+  top: 5px;
+  right: calc(var(--gutter) - 8px);
   color: var(--text-2);
 }
 .recent-forget:hover {

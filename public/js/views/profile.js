@@ -49,7 +49,7 @@ function pseudoPost(user, kind) {
 function header(user, me) {
   const square = user.avatarShape === 'square';
   return html`
-    <a class="banner ${user.banner ? 'has-img' : ''}" ${user.banner ? html`data-pa="banner" href="${user.banner}"` : ''} aria-label="Header photo">
+    <a class="banner ${user.banner ? 'has-img' : ''}" ${user.banner ? html`data-pa="banner" href="${user.banner}" aria-label="Header photo"` : ''}>
       ${user.banner ? html`<img src="${user.banner}" alt="" decoding="async">` : ''}
     </a>
     <div class="profile-head">
@@ -96,7 +96,7 @@ function tabs(user, active, me) {
   if (user.highlights) list.push(['highlights', 'Highlights']);
   if (me && me.id === user.id) list.push(['likes', 'Likes']);
   return html`<nav class="tabs" role="tablist" aria-label="Profile timelines">
-    ${list.map(([k, label]) => html`<a class="tab" role="tab" href="/${user.screenName}/${PATH_FOR_TAB[k]}" data-tab="${k}" aria-selected="${k === active}"><span>${label}</span></a>`)}
+    ${list.map(([k, label]) => html`<a class="tab" role="tab" href="/${user.screenName}/${PATH_FOR_TAB[k]}" data-tab="${k}" aria-selected="${String(k === active)}"><span>${label}</span></a>`)}
   </nav>`;
 }
 
@@ -267,9 +267,9 @@ export async function mount(root, params) {
     render(body, html`
       ${isMedia
         ? html`<div class="filters" role="group" aria-label="Media type">
-            ${MEDIA_FILTERS.map(([k, label]) => html`<button type="button" class="chip" data-filter="${k}" aria-pressed="${k === mediaFilter}">${label}</button>`)}
+            ${MEDIA_FILTERS.map(([k, label]) => html`<button type="button" class="chip" data-filter="${k}" aria-pressed="${String(k === mediaFilter)}">${label}</button>`)}
             <span class="grow"></span>
-            <button type="button" class="chip" data-select aria-pressed="${selecting}">${selecting ? 'Done' : 'Select'}</button>
+            <button type="button" class="chip" data-select aria-pressed="${String(selecting)}">${selecting ? 'Done' : 'Select'}</button>
           </div>
           <div class="grid ${selecting ? 'selecting' : ''}" data-grid></div>`
         : html`<div data-list></div>`}

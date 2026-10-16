@@ -361,6 +361,7 @@ a.link:hover,
   background: color-mix(in srgb, var(--text) 6%, transparent);
 }
 .chip[aria-pressed='true'],
+.chip[aria-checked='true'],
 .chip.on {
   background: var(--text);
   border-color: var(--text);
@@ -371,6 +372,7 @@ a.link:hover,
   font-weight: 400;
 }
 .chip[aria-pressed='true'] .muted,
+.chip[aria-checked='true'] .muted,
 .chip.on .muted {
   color: color-mix(in srgb, var(--bg) 70%, var(--text));
 }

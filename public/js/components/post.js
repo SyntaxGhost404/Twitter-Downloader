@@ -68,12 +68,15 @@ function tile(post, m, i, count) {
   const sizes = single ? '(min-width: 600px) 520px, 92vw' : '(min-width: 600px) 260px, 46vw';
   const label = m.type === 'video' ? 'Video' : m.type === 'gif' ? 'GIF' : m.alt || 'Image';
   const gifInline = m.type === 'gif' && settings.get('autoplayGifs') && m.variants?.length;
-  return html`<div class="tile" data-act="view" data-post="${post.id}" data-i="${i}" role="button" tabindex="0" aria-label="${label}">
+  // The tile itself takes pointer clicks. Keyboard and screen-reader users get
+  // a real button laid over it, beside the download button rather than around it.
+  return html`<div class="tile" data-act="view" data-post="${post.id}" data-i="${i}">
     ${gifInline
       ? html`<video class="gif" muted loop playsinline preload="none" poster="${m.poster || m.preview}" data-src="${m.variants[0].url}" aria-hidden="true"></video>`
       : html`<img class="loading" src="${src}" ${srcset ? html`srcset="${srcset}" sizes="${sizes}"` : ''} alt="${m.alt || ''}" loading="lazy" decoding="async">`}
     ${m.type === 'video' ? html`<span class="play">${icon('play')}</span>` : ''}
     ${tileBadges(m)}
+    <button type="button" class="tile-open" data-act="view" data-post="${post.id}" data-i="${i}" aria-label="${label}"></button>
     <div class="tile-tools">
       <button type="button" class="icon-btn glass-btn" data-act="dl" data-post="${post.id}" data-i="${i}" aria-label="Download ${label.toLowerCase()}" title="Download">${icon('download')}</button>
     </div>
@@ -192,7 +195,7 @@ function saveSlot(post, focal) {
     return html`<button type="button" class="act save" data-act="dl-post" data-post="${owner.id}" title="Download media" aria-label="Download media">${bub(icon('download', 'ic-19'))}</button>`;
   }
   if (focal) return '';
-  return html`<span class="act save bookmarks" title="Bookmarks" aria-label="${full(post.stats.bookmarks)} bookmarks">${bub(icon('bookmark', 'ic-19'))}${num(post.stats.bookmarks)}</span>`;
+  return html`<span class="act save bookmarks" role="img" title="Bookmarks" aria-label="${full(post.stats.bookmarks)} bookmarks">${bub(icon('bookmark', 'ic-19'))}${num(post.stats.bookmarks)}</span>`;
 }
 
 function actions(post, { focal = false } = {}) {
@@ -204,8 +207,8 @@ function actions(post, { focal = false } = {}) {
     <a class="act repost" href="${intent(`retweet?tweet_id=${post.id}`)}" target="_blank" rel="noopener noreferrer" title="Repost on X" aria-label="${full(reposts)} reposts">${bub(icon('repost', 'ic-19'))}${num(reposts)}</a>
     <a class="act like" href="${intent(`like?tweet_id=${post.id}`)}" target="_blank" rel="noopener noreferrer" title="Like on X" aria-label="${full(s.likes)} likes">${bub(icon('like', 'ic-19'))}${num(s.likes)}</a>
     ${focal
-      ? html`<span class="act views" title="Bookmarks" aria-label="${full(s.bookmarks)} bookmarks">${bub(icon('bookmark', 'ic-19'))}${num(s.bookmarks)}</span>`
-      : html`<span class="act views" title="Views" aria-label="${full(s.views)} views">${bub(icon('views', 'ic-19'))}${num(s.views)}</span>`}
+      ? html`<span class="act views" role="img" title="Bookmarks" aria-label="${full(s.bookmarks)} bookmarks">${bub(icon('bookmark', 'ic-19'))}${num(s.bookmarks)}</span>`
+      : html`<span class="act views" role="img" title="Views" aria-label="${full(s.views)} views">${bub(icon('views', 'ic-19'))}${num(s.views)}</span>`}
     <div class="act-pair">
       ${saveSlot(post, focal)}
       <button type="button" class="act share" data-act="share" data-post="${post.id}" title="Share" aria-label="Share">${bub(icon('share', 'ic-19'))}</button>

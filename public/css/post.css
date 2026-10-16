@@ -388,6 +388,15 @@
   filter: blur(28px) brightness(0.8);
   transform: scale(1.1);
 }
+/* keyboard / screen-reader handle for the tile; pointers go to the tile itself */
+.tile-open {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tile-open:focus-visible {
+  outline-offset: -3px;
+}
 
 .tile-badges {
   position: absolute;

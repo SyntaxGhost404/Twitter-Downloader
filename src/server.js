@@ -179,7 +179,8 @@ route('HEAD', '/api/media', async (req, res, _p, url) => {
 });
 
 route('GET', '/api/media/size', async (req, res, _p, url) => {
-  sendJson(res, 200, { bytes: await media.size(url.searchParams.get('u')) }, { 'cache-control': 'public, max-age=3600' });
+  const info = await media.size(url.searchParams.get('u'));
+  sendJson(res, 200, info, { 'cache-control': info.bytes ? 'public, max-age=3600' : 'no-store' });
 });
 
 route('GET', '/api/gif', async (req, res, _p, url) => {
